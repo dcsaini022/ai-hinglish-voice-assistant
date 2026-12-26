@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Saurabh Bansal â€“ AI Receptionist Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; text-align: center; padding: 24px; }
+    .card { background: #1e293b; border-radius: 16px; padding: 32px 24px; max-width: 360px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; color: #94a3b8; margin: 0 0 24px; }
+    button { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; background: #22c55e; color: #052e16; }
+    button.active { background: #ef4444; color: #fff; }
+    #status { margin-top: 16px; font-size: 13px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Dr. Saurabh Bansal Clinic</h1>
+    <p>Tap below and speak in Hindi or English to test Priya (AI Receptionist).</p>
+    <button id="callBtn">Start Live Demo Call</button>
+    <div id="status">Ready</div>
+  </div>
+
+  <script type="module">
+    import Vapi from "https://esm.sh/@vapi-ai/web";
+
+    const vapi = new Vapi("1b418a9d-afdf-48eb-8de1-905ebdc81383");
+    const assistantId = "da699e32-2c90-42cb-aaf9-958a0b93e82b";
+    const btn = document.getElementById("callBtn");
+    const status = document.getElementById("status");
+    let active = false;
+
+    btn.onclick = async () => {
+      if (!active) {
+        status.textContent = "Connecting...";
+        await vapi.start(assistantId);
+      } else {
+        vapi.stop();
+      }
+    };
+
+    vapi.on("call-start", () => {
+      active = true;
+      btn.textContent = "End Call";
+      btn.classList.add("active");
+      status.textContent = "Listening... Ask about timings, fees, or book a slot.";
+    });
+
+    vapi.on("call-end", () => {
+      active = false;
+      btn.textContent = "Start Live Demo Call";
+      btn.classList.remove("active");
+      status.textContent = "Call ended. Tap to try again.";
+    });
+
+    vapi.on("error", (e) => {
+      console.error(e);
+      status.textContent = "Mic permission needed or connection error.";
+    });
+  </script>
+</body>
+</html>
